@@ -1,6 +1,8 @@
-export default {
+const path = require('path');
+
+module.exports = {
   plugins: {
-    tailwindcss: { config: './frontend/tailwind.config.js' },
+    tailwindcss: { config: path.resolve(__dirname, 'tailwind.config.js') },
     autoprefixer: {},
   },
 };

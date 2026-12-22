@@ -6,6 +6,8 @@ import { authenticate, authorize } from '../middleware/auth';
 const router = Router();
 router.use(authenticate);
 
+const vehicleTypeSchema = z.enum(['TWO_WHEELER', 'FOUR_WHEELER', 'EV']);
+
 const pricingSchema = z.object({
   hourlyRate: z.number().min(0),
   dailyRate: z.number().min(0),
@@ -21,7 +23,7 @@ router.get('/', async (_req, res) => {
 // PUT /api/pricing/:vehicleType
 router.put('/:vehicleType', authorize('ADMIN'), async (req, res) => {
   try {
-    const vehicleType = req.params.vehicleType.toUpperCase();
+    const vehicleType = vehicleTypeSchema.parse(req.params.vehicleType.toUpperCase());
     const data = pricingSchema.parse(req.body);
     const rule = await prisma.pricingRule.upsert({
       where: { vehicleType },

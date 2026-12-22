@@ -2,7 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../prisma';
-import { authenticate, authorize } from '../middleware/auth';
+import { authenticate, authorize, AuthRequest } from '../middleware/auth';
 
 const router = Router();
 router.use(authenticate, authorize('ADMIN'));
@@ -58,8 +58,14 @@ router.post('/', async (req, res) => {
 });
 
 // PATCH /api/users/:id/toggle
-router.patch('/:id/toggle', async (req, res) => {
+router.patch('/:id/toggle', async (req: AuthRequest, res) => {
   const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: 'Invalid user id' });
+  }
+  if (id === req.user!.id) {
+    return res.status(400).json({ error: 'You cannot disable your own account' });
+  }
   const existing = await prisma.user.findUnique({ where: { id } });
   if (!existing) return res.status(404).json({ error: 'User not found' });
 

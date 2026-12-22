@@ -9,6 +9,8 @@ router.use(authenticate);
 router.get('/admin', authorize('ADMIN', 'STAFF'), async (_req, res) => {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
+  const startOfChart = new Date(startOfToday);
+  startOfChart.setDate(startOfChart.getDate() - 6);
 
   const [
     totalSlots,
@@ -53,23 +55,27 @@ router.get('/admin', authorize('ADMIN', 'STAFF'), async (_req, res) => {
     }),
     prisma.payment.findMany({
       where: {
-        paidAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+        paidAt: { gte: startOfChart },
         status: 'PAID',
       },
       orderBy: { paidAt: 'asc' },
     }),
   ]);
 
-  // Group payments by day for revenue chart
+  // Group payments by local calendar day for revenue chart
+  const localDateKey = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const revenueByDayMap = new Map<string, number>();
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
-    const key = d.toISOString().slice(0, 10);
-    revenueByDayMap.set(key, 0);
+    const d = new Date(startOfToday);
+    d.setDate(d.getDate() - i);
+    revenueByDayMap.set(localDateKey(d), 0);
   }
   for (const p of paymentsLast7Days) {
-    const key = p.paidAt.toISOString().slice(0, 10);
-    revenueByDayMap.set(key, (revenueByDayMap.get(key) || 0) + p.amount);
+    const key = localDateKey(p.paidAt);
+    if (revenueByDayMap.has(key)) {
+      revenueByDayMap.set(key, (revenueByDayMap.get(key) || 0) + p.amount);
+    }
   }
 
   const revenueChart = Array.from(revenueByDayMap.entries()).map(([date, revenue]) => ({
@@ -78,10 +84,10 @@ router.get('/admin', authorize('ADMIN', 'STAFF'), async (_req, res) => {
   }));
 
   const occupancyChart = [
-    { name: 'Available', value: availableSlots, color: '#10b981' },
+    { name: 'Available', value: availableSlots, color: '#16a68f' },
     { name: 'Occupied', value: occupiedSlots, color: '#ef4444' },
     { name: 'Reserved', value: reservedSlots, color: '#f59e0b' },
-    { name: 'Maintenance', value: maintenanceSlots, color: '#64748b' },
+    { name: 'Maintenance', value: maintenanceSlots, color: '#a8a29e' },
   ];
 
   res.json({

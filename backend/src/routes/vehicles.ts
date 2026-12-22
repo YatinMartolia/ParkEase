@@ -51,7 +51,7 @@ router.get('/', async (req: AuthRequest, res) => {
 
 // GET /api/vehicles/lookup/:reg
 router.get('/lookup/:reg', async (req, res) => {
-  const reg = req.params.reg.toUpperCase().trim();
+  const reg = req.params.reg.toUpperCase().replace(/\s+/g, '');
   const vehicle = await prisma.vehicle.findUnique({
     where: { registrationNumber: reg },
     include: {
@@ -116,14 +116,17 @@ router.delete('/:id', async (req: AuthRequest, res) => {
   const id = Number(req.params.id);
   const vehicle = await prisma.vehicle.findUnique({
     where: { id },
-    include: { parkingSessions: { where: { status: 'ACTIVE' } } },
+    include: {
+      parkingSessions: { where: { status: 'ACTIVE' } },
+      bookings: { where: { status: 'CONFIRMED' } },
+    },
   });
   if (!vehicle) return res.status(404).json({ error: 'Vehicle not found' });
   if (req.user!.role === 'CUSTOMER' && vehicle.userId !== req.user!.id) {
     return res.status(403).json({ error: 'Forbidden' });
   }
-  if (vehicle.parkingSessions.length > 0) {
-    return res.status(400).json({ error: 'Cannot delete vehicle with an active parking session' });
+  if (vehicle.parkingSessions.length > 0 || vehicle.bookings.length > 0) {
+    return res.status(400).json({ error: 'Cannot delete vehicle with an active session or booking' });
   }
 
   await prisma.vehicle.delete({ where: { id } });

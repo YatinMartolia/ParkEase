@@ -65,15 +65,15 @@ export function ParkingLayoutPage() {
   };
 
   const statusColors: Record<string, string> = {
-    AVAILABLE: 'bg-emerald-50 border-emerald-300 text-emerald-800 dark:bg-emerald-950/60 dark:border-emerald-700 dark:text-emerald-300',
+    AVAILABLE: 'bg-teal-50 border-teal-300 text-teal-800 dark:bg-teal-950/60 dark:border-teal-700 dark:text-teal-300',
     OCCUPIED: 'bg-red-50 border-red-300 text-red-800 dark:bg-red-950/60 dark:border-red-700 dark:text-red-300',
     RESERVED: 'bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-950/60 dark:border-amber-700 dark:text-amber-300',
-    MAINTENANCE: 'bg-slate-100 border-slate-300 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400',
+    MAINTENANCE: 'bg-stone-100 border-stone-300 text-stone-600 dark:bg-stone-800 dark:border-stone-700 dark:text-stone-400',
   };
 
   const CategoryIcon = ({ cat }: { cat: string }) => {
     if (cat === 'TWO_WHEELER') return <Bike className="w-4 h-4" />;
-    if (cat === 'EV') return <Zap className="w-4 h-4 text-emerald-500" />;
+    if (cat === 'EV') return <Zap className="w-4 h-4 text-teal-500" />;
     return <Car className="w-4 h-4" />;
   };
 
@@ -82,14 +82,14 @@ export function ParkingLayoutPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold">Interactive Parking Layout</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Live visual map of all parking areas, floors, and slots</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">Live visual map of all parking areas, floors, and slots</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+            className="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"
           >
             <option value="">All Categories</option>
             <option value="TWO_WHEELER">Two Wheeler</option>
@@ -100,7 +100,7 @@ export function ParkingLayoutPage() {
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+            className="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"
           >
             <option value="">All Statuses</option>
             <option value="AVAILABLE">Available</option>
@@ -112,7 +112,7 @@ export function ParkingLayoutPage() {
           {user?.role === 'ADMIN' && (
             <button
               onClick={() => setShowAddSlot(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium"
             >
               <Plus className="w-4 h-4" /> Add Slot
             </button>
@@ -122,22 +122,22 @@ export function ParkingLayoutPage() {
 
       {/* Legend */}
       <div className="flex flex-wrap gap-4 text-xs font-medium">
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500" /> Available</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-teal-500" /> Available</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-red-500" /> Occupied</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-amber-500" /> Reserved</span>
-        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-slate-500" /> Maintenance</span>
+        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-stone-500" /> Maintenance</span>
       </div>
 
       {areas.map((area) => (
-        <div key={area.id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+        <div key={area.id} className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 space-y-5">
           <div>
             <h3 className="text-lg font-bold">{area.name}</h3>
-            <p className="text-xs text-slate-500">{area.description} • {area.address}</p>
+            <p className="text-xs text-stone-500">{area.description} • {area.address}</p>
           </div>
 
           {area.floors.map((floor: any) => (
             <div key={floor.id} className="space-y-3">
-              <h4 className="text-sm font-semibold text-slate-600 dark:text-slate-300 border-b border-slate-100 dark:border-slate-800 pb-1.5">
+              <h4 className="text-sm font-semibold text-stone-600 dark:text-stone-300 border-b border-stone-100 dark:border-stone-800 pb-1.5">
                 {floor.name} ({floor.slots.length} slots)
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
@@ -184,14 +184,14 @@ export function ParkingLayoutPage() {
 
       {showAddSlot && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <form onSubmit={handleAddSlot} className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+          <form onSubmit={handleAddSlot} className="bg-white dark:bg-stone-900 rounded-2xl max-w-sm w-full p-6 space-y-4 border border-stone-200 dark:border-stone-800">
             <h3 className="text-lg font-bold">Add Parking Slot</h3>
             <div>
               <label className="block text-xs font-medium mb-1">Floor</label>
               <select
                 value={newSlot.floorId}
                 onChange={(e) => setNewSlot({ ...newSlot, floorId: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm"
               >
                 {areas.flatMap((a) =>
                   a.floors.map((f: any) => (
@@ -208,7 +208,7 @@ export function ParkingLayoutPage() {
                 placeholder="e.g. F1-4W-11"
                 value={newSlot.slotNumber}
                 onChange={(e) => setNewSlot({ ...newSlot, slotNumber: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm"
               />
             </div>
             <div>
@@ -216,7 +216,7 @@ export function ParkingLayoutPage() {
               <select
                 value={newSlot.category}
                 onChange={(e) => setNewSlot({ ...newSlot, category: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm"
               >
                 <option value="TWO_WHEELER">Two Wheeler</option>
                 <option value="FOUR_WHEELER">Four Wheeler</option>
@@ -224,8 +224,8 @@ export function ParkingLayoutPage() {
               </select>
             </div>
             <div className="flex gap-2">
-              <button type="submit" className="flex-1 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Save Slot</button>
-              <button type="button" onClick={() => setShowAddSlot(false)} className="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">Cancel</button>
+              <button type="submit" className="flex-1 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold">Save Slot</button>
+              <button type="button" onClick={() => setShowAddSlot(false)} className="flex-1 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm">Cancel</button>
             </div>
           </form>
         </div>

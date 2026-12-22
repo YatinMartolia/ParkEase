@@ -41,8 +41,11 @@ router.post('/', async (req: AuthRequest, res) => {
     }
 
     const booking = await prisma.$transaction(async (tx) => {
-      const slot = await tx.parkingSlot.findUnique({ where: { id: data.slotId } });
-      if (!slot || slot.status === 'MAINTENANCE') {
+      const slot = await tx.parkingSlot.findUnique({
+        where: { id: data.slotId },
+        include: { parkingSessions: { where: { status: 'ACTIVE' } } },
+      });
+      if (!slot || slot.status === 'MAINTENANCE' || slot.status === 'OCCUPIED' || slot.parkingSessions.length > 0) {
         throw new Error('SLOT_UNAVAILABLE');
       }
 
@@ -60,6 +63,9 @@ router.post('/', async (req: AuthRequest, res) => {
 
       const vehicle = await tx.vehicle.findUnique({ where: { id: data.vehicleId } });
       if (!vehicle) throw new Error('VEHICLE_NOT_FOUND');
+      if (req.user!.role === 'CUSTOMER' && vehicle.userId !== req.user!.id) {
+        throw new Error('FORBIDDEN');
+      }
 
       const rule = await tx.pricingRule.findUnique({
         where: { vehicleType: vehicle.vehicleType },
@@ -105,6 +111,12 @@ router.post('/', async (req: AuthRequest, res) => {
     if (err.message === 'SLOT_UNAVAILABLE') {
       return res.status(400).json({ error: 'Slot is unavailable or under maintenance' });
     }
+    if (err.message === 'VEHICLE_NOT_FOUND') {
+      return res.status(404).json({ error: 'Vehicle not found' });
+    }
+    if (err.message === 'FORBIDDEN') {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
     res.status(500).json({ error: 'Failed to create booking' });
   }
 });
@@ -128,12 +140,20 @@ router.patch('/:id/cancel', async (req: AuthRequest, res) => {
       data: { status: 'CANCELLED' },
     });
 
-    const slot = await tx.parkingSlot.findUnique({ where: { id: booking.slotId } });
-    if (slot?.status === 'RESERVED') {
-      await tx.parkingSlot.update({
-        where: { id: booking.slotId },
-        data: { status: 'AVAILABLE' },
+    const slot = await tx.parkingSlot.findUnique({
+      where: { id: booking.slotId },
+      include: { parkingSessions: { where: { status: 'ACTIVE' } } },
+    });
+    if (slot && slot.status === 'RESERVED' && slot.parkingSessions.length === 0) {
+      const remainingBookings = await tx.booking.count({
+        where: { slotId: booking.slotId, status: 'CONFIRMED' },
       });
+      if (remainingBookings === 0) {
+        await tx.parkingSlot.update({
+          where: { id: booking.slotId },
+          data: { status: 'AVAILABLE' },
+        });
+      }
     }
     return b;
   });

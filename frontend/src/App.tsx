@@ -57,6 +57,7 @@ export function App() {
               <Route path="/pricing" element={<ProtectedRoute roles={['ADMIN']}><PricingPage /></ProtectedRoute>} />
               <Route path="/reports" element={<ProtectedRoute roles={['ADMIN']}><ReportsPage /></ProtectedRoute>} />
               <Route path="/users" element={<ProtectedRoute roles={['ADMIN']}><UsersPage /></ProtectedRoute>} />
+              <Route path="*" element={<HomeRedirect />} />
             </Routes>
           </BrowserRouter>
         </AuthProvider>

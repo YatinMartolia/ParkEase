@@ -12,9 +12,11 @@ export function BookingsPage() {
   const [slots, setSlots] = useState<any[]>([]);
   const [showModal, setShowModal] = useState(false);
 
+  const toLocalInput = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const now = new Date();
-  const defaultStart = new Date(now.getTime() + 30 * 60000).toISOString().slice(0, 16);
-  const defaultEnd = new Date(now.getTime() + 150 * 60000).toISOString().slice(0, 16);
+  const defaultStart = toLocalInput(new Date(now.getTime() + 30 * 60000));
+  const defaultEnd = toLocalInput(new Date(now.getTime() + 150 * 60000));
 
   const [form, setForm] = useState({
     vehicleId: 0,
@@ -69,22 +71,22 @@ export function BookingsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold">Bookings & Reservations</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Reserve parking slots in advance with overlap protection</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">Reserve parking slots in advance with overlap protection</p>
         </div>
         {user?.role === 'CUSTOMER' && (
           <button
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold"
           >
             <Plus className="w-4 h-4" /> New Booking
           </button>
         )}
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-xs text-slate-500 uppercase bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+            <thead className="text-xs text-stone-500 uppercase bg-stone-50 dark:bg-stone-800/50 border-b border-stone-200 dark:border-stone-800">
               <tr>
                 <th className="py-3 px-4">Code</th>
                 <th className="py-3 px-4">Vehicle</th>
@@ -95,21 +97,21 @@ export function BookingsPage() {
                 <th className="py-3 px-4">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
               {bookings.map((b) => (
                 <tr key={b.id}>
                   <td className="py-3 px-4 font-mono text-xs">{b.bookingCode}</td>
                   <td className="py-3 px-4 font-semibold">{b.vehicle.registrationNumber}</td>
                   <td className="py-3 px-4">{b.slot.slotNumber}</td>
-                  <td className="py-3 px-4 text-xs text-slate-500">
+                  <td className="py-3 px-4 text-xs text-stone-500">
                     {new Date(b.startTime).toLocaleString()} → {new Date(b.endTime).toLocaleString()}
                   </td>
                   <td className="py-3 px-4 font-semibold">₹{b.totalAmount}</td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                       b.status === 'CONFIRMED'
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                        ? 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300'
+                        : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400'
                     }`}>
                       {b.status}
                     </span>
@@ -128,7 +130,7 @@ export function BookingsPage() {
               ))}
               {bookings.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-500">
+                  <td colSpan={7} className="py-8 text-center text-stone-500">
                     <CalendarClock className="w-8 h-8 mx-auto mb-2 opacity-30" />
                     No bookings found
                   </td>
@@ -141,14 +143,14 @@ export function BookingsPage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <form onSubmit={handleBook} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+          <form onSubmit={handleBook} className="bg-white dark:bg-stone-900 rounded-2xl max-w-md w-full p-6 space-y-4 border border-stone-200 dark:border-stone-800">
             <h3 className="text-lg font-bold">Book a Parking Slot</h3>
             <div>
               <label className="block text-xs font-medium mb-1">Select Vehicle</label>
               <select
                 value={form.vehicleId}
                 onChange={(e) => setForm({ ...form, vehicleId: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm"
               >
                 {vehicles.map((v) => (
                   <option key={v.id} value={v.id}>{v.registrationNumber} ({v.vehicleType})</option>
@@ -160,7 +162,7 @@ export function BookingsPage() {
               <select
                 value={form.slotId}
                 onChange={(e) => setForm({ ...form, slotId: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm"
               >
                 {slots.map((s) => (
                   <option key={s.id} value={s.id}>{s.slotNumber} ({s.category}) — {s.areaName}</option>
@@ -170,16 +172,16 @@ export function BookingsPage() {
             <div className="grid grid-cols-1 gap-3">
               <div>
                 <label className="block text-xs font-medium mb-1">Start Time</label>
-                <input type="datetime-local" required value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input type="datetime-local" required value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">End Time</label>
-                <input type="datetime-local" required value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input type="datetime-local" required value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm" />
               </div>
             </div>
             <div className="flex gap-2 pt-2">
-              <button type="submit" className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Confirm Booking</button>
-              <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">Cancel</button>
+              <button type="submit" className="flex-1 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold">Confirm Booking</button>
+              <button type="button" onClick={() => setShowModal(false)} className="flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm">Cancel</button>
             </div>
           </form>
         </div>

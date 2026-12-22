@@ -92,6 +92,9 @@ router.post('/entry', authorize('ADMIN', 'STAFF'), async (req: AuthRequest, res)
     if (err.message === 'VEHICLE_ALREADY_PARKED') {
       return res.status(400).json({ error: 'Vehicle already has an active parking session' });
     }
+    if (err.message === 'SLOT_NOT_FOUND') {
+      return res.status(404).json({ error: 'Slot not found' });
+    }
     if (err.message === 'SLOT_NOT_AVAILABLE') {
       return res.status(400).json({ error: 'Selected parking slot is not available' });
     }
@@ -102,6 +105,9 @@ router.post('/entry', authorize('ADMIN', 'STAFF'), async (req: AuthRequest, res)
 // GET /api/sessions/:id/preview-bill
 router.get('/:id/preview-bill', authorize('ADMIN', 'STAFF'), async (req, res) => {
   const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: 'Invalid session id' });
+  }
   const session = await prisma.parkingSession.findUnique({
     where: { id },
     include: { vehicle: true, slot: { include: { floor: { include: { area: true } } } } },
@@ -123,6 +129,9 @@ router.get('/:id/preview-bill', authorize('ADMIN', 'STAFF'), async (req, res) =>
 router.post('/:id/exit', authorize('ADMIN', 'STAFF'), async (req: AuthRequest, res) => {
   try {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid session id' });
+    }
     const { paymentMethod } = exitSchema.parse(req.body);
 
     const result = await prisma.$transaction(async (tx) => {
@@ -166,9 +175,12 @@ router.post('/:id/exit', authorize('ADMIN', 'STAFF'), async (req: AuthRequest, r
         },
       });
 
+      const confirmedBookings = await tx.booking.count({
+        where: { slotId: session.slotId, status: 'CONFIRMED' },
+      });
       await tx.parkingSlot.update({
         where: { id: session.slotId },
-        data: { status: 'AVAILABLE' },
+        data: { status: confirmedBookings > 0 ? 'RESERVED' : 'AVAILABLE' },
       });
 
       await tx.staffActivityLog.create({

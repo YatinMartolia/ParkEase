@@ -102,17 +102,21 @@ router.post('/slots', authorize('ADMIN'), async (req, res) => {
 router.patch('/slots/:id', authorize('ADMIN', 'STAFF'), async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const { slotNumber, category, status } = req.body;
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid slot id' });
+    }
+    const data = slotSchema.omit({ floorId: true }).partial().parse(req.body);
     const slot = await prisma.parkingSlot.update({
       where: { id },
       data: {
-        ...(slotNumber ? { slotNumber: String(slotNumber).toUpperCase() } : {}),
-        ...(category ? { category } : {}),
-        ...(status ? { status } : {}),
+        ...(data.slotNumber ? { slotNumber: data.slotNumber.toUpperCase() } : {}),
+        ...(data.category ? { category: data.category } : {}),
+        ...(data.status ? { status: data.status } : {}),
       },
     });
     res.json({ slot });
-  } catch {
+  } catch (err: any) {
+    if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors[0].message });
     res.status(400).json({ error: 'Failed to update slot' });
   }
 });
