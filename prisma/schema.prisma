@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         String   @default("CUSTOMER") // ADMIN, STAFF, CUSTOMER
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  vehicles          Vehicle[]
+  bookings          Booking[]
+  notifications     Notification[]
+  staffActivityLogs StaffActivityLog[]
+  sessionsHandled   ParkingSession[]   @relation("StaffSessions")
+
+  @@index([email])
+  @@index([role])
+}
+
+model Vehicle {
+  id                 Int      @id @default(autoincrement())
+  registrationNumber String   @unique
+  brand              String
+  model              String
+  color              String
+  vehicleType        String   // TWO_WHEELER, FOUR_WHEELER, EV
+  ownerName          String
+  ownerPhone         String
+  userId             Int?
+  user               User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  parkingSessions ParkingSession[]
+  bookings        Booking[]
+
+  @@index([registrationNumber])
+  @@index([userId])
+}
+
+model ParkingArea {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  address     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  floors ParkingFloor[]
+}
+
+model ParkingFloor {
+  id          Int         @id @default(autoincrement())
+  name        String
+  floorNumber Int
+  areaId      Int
+  area        ParkingArea @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  slots ParkingSlot[]
+
+  @@unique([areaId, floorNumber])
+  @@index([areaId])
+}
+
+model ParkingSlot {
+  id         Int          @id @default(autoincrement())
+  slotNumber String
+  category   String       // TWO_WHEELER, FOUR_WHEELER, EV
+  status     String       @default("AVAILABLE") // AVAILABLE, OCCUPIED, RESERVED, MAINTENANCE
+  floorId    Int
+  floor      ParkingFloor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  parkingSessions ParkingSession[]
+  bookings        Booking[]
+
+  @@unique([floorId, slotNumber])
+  @@index([status])
+  @@index([category])
+}
+
+model ParkingSession {
+  id          Int       @id @default(autoincrement())
+  ticketCode  String    @unique
+  vehicleId   Int
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  slotId      Int
+  slot        ParkingSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  staffId     Int?
+  staff       User?     @relation("StaffSessions", fields: [staffId], references: [id], onDelete: SetNull)
+  entryTime   DateTime  @default(now())
+  exitTime    DateTime?
+  durationMin Int?
+  totalAmount Float?
+  status      String    @default("ACTIVE") // ACTIVE, COMPLETED
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  payment Payment?
+
+  @@index([status])
+  @@index([vehicleId])
+  @@index([slotId])
+  @@index([entryTime])
+}
+
+model Booking {
+  id          Int         @id @default(autoincrement())
+  bookingCode String      @unique
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicleId   Int
+  vehicle     Vehicle     @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  slotId      Int
+  slot        ParkingSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  startTime   DateTime
+  endTime     DateTime
+  status      String      @default("CONFIRMED") // CONFIRMED, CANCELLED, COMPLETED
+  totalAmount Float       @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([slotId])
+  @@index([startTime, endTime])
+  @@index([status])
+}
+
+model Payment {
+  id            Int            @id @default(autoincrement())
+  receiptNumber String         @unique
+  sessionId     Int            @unique
+  session       ParkingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  amount        Float
+  method        String         // CASH, UPI, CARD
+  status        String         @default("PAID") // PAID, PENDING
+  paidAt        DateTime       @default(now())
+  createdAt     DateTime       @default(now())
+
+  @@index([paidAt])
+  @@index([method])
+}
+
+model PricingRule {
+  id               Int      @id @default(autoincrement())
+  vehicleType      String   @unique // TWO_WHEELER, FOUR_WHEELER, EV
+  hourlyRate       Float
+  dailyRate        Float
+  gracePeriodMins  Int      @default(15)
+  updatedAt        DateTime @updatedAt
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+model StaffActivityLog {
+  id        Int      @id @default(autoincrement())
+  staffId   Int
+  staff     User     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([staffId])
+  @@index([createdAt])
+}
